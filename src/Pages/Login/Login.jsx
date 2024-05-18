@@ -1,8 +1,11 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import loginimage from "../../assets/others/authentication1.png";
 import { loadCaptchaEnginge, LoadCanvasTemplate, validateCaptcha } from 'react-simple-captcha';
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { AuthContext } from "../../Provider/AuthProvider";
 const Login = () => {
+    const {login,googleLogin}=useContext(AuthContext) 
+    const navigate=useNavigate()
     const captchaRef=useRef(null)
     const [disabled,setdisabled]=useState(true)
     useEffect(()=>{
@@ -13,6 +16,18 @@ const Login = () => {
     e.preventDefault();
     const form = e.target;
     const name = form.name.value;
+    const email = form.email.value;
+    const password = form.password.value;
+    //login
+    login(email,password)
+    .then(result=>{
+      console.log(result)
+      navigate('/')
+    })
+    .catch(err=>{
+      console.log(err.message)
+    })
+
   };
 
   const handleCaptcha=()=>{
@@ -25,6 +40,16 @@ const Login = () => {
         setdisabled(true)
         alert('oops!')
        }
+  }
+  const handleGoogleLogin=()=>{
+    googleLogin()
+    .then(result=>{
+      console.log(result)
+      navigate('/')
+    })
+    .catch(err=>{
+      console.log(err)
+    })
   }
   return (
     <div className="">
@@ -107,7 +132,7 @@ const Login = () => {
                       />
                     </svg>
 
-                    <span className="mx-2">Sign in with Google</span>
+                    <span onClick={handleGoogleLogin} className="mx-2">Sign in with Google</span>
                   </button>
 
                   <div className="mt-6 text-center ">
